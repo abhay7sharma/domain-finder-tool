@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domain Finder — BTech Wala</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #111118;
+    --border: #1e1e2e;
+    --accent1: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --glow1: rgba(124, 58, 237, 0.3);
+    --glow2: rgba(6, 182, 212, 0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, var(--glow1), transparent),
+      radial-gradient(ellipse 50% 30% at 80% 70%, var(--glow2), transparent);
+    pointer-events: none;
+    z-index: 0;
+    animation: breathe 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes breathe {
+    0% { opacity: 0.6; }
+    100% { opacity: 1; }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 30%, var(--accent2) 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 32px;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 0 12px var(--glow1);
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 36px;
+    margin-bottom: 20px;
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .q-number {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .q-number::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .q-emoji {
+    font-size: 2.4rem;
+    margin-bottom: 12px;
+    display: block;
+    filter: drop-shadow(0 0 12px rgba(124,58,237,0.5));
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.2rem, 3.5vw, 1.6rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .q-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 28px;
+  }
+
+  /* Options */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+
+  .option-btn {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 22px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    group: true;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--glow1), var(--glow2));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent1);
+    transform: translateX(6px);
+    box-shadow: -4px 0 0 var(--accent1), 0 4px 20px var(--glow1);
+  }
+
+  .option-btn:hover::before { opacity: 1; }
+
+  .option-btn:active { transform: translateX(4px) scale(0.99); }
+
+  .option-icon {
+    font-size: 1.5rem;
+    min-width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--border);
+    border-radius: 10px;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+  }
+
+  .option-btn:hover .option-icon {
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    transform: scale(1.1);
+  }
+
+  .option-text { position: relative; z-index: 1; }
+
+  .option-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .option-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* Result screen */
+  .result-screen {
+    display: none;
+    animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .result-screen.active { display: block; }
+
+  .result-header {
+    text-align: center;
+    margin-bottom: 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 36px 28px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center, var(--glow1), transparent 60%);
+    pointer-events: none;
+    animation: spin 15s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .result-emoji {
+    font-size: 4rem;
+    margin-bottom: 16px;
+    display: block;
+    position: relative;
+    z-index: 1;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent3), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 8px;
+  }
+
+  .result-sub {
+    color: var(--muted);
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .domains-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .domain-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .domain-card:nth-child(2) { animation-delay: 0.08s; }
+  .domain-card:nth-child(3) { animation-delay: 0.16s; }
+  .domain-card:nth-child(4) { animation-delay: 0.24s; }
+
+  .domain-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent2));
+  }
+
+  .domain-emoji { font-size: 1.8rem; margin-bottom: 10px; display: block; }
+  .domain-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .domain-earning {
+    font-size: 11px;
+    color: var(--accent2);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .info-cards { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    animation: slideIn 0.5s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .info-card:nth-child(2) { animation-delay: 0.1s; }
+  .info-card:nth-child(3) { animation-delay: 0.2s; }
+
+  .info-icon {
+    font-size: 1.6rem;
+    min-width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(6,182,212,0.2));
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+
+  .info-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent2);
+    margin-bottom: 4px;
+  }
+
+  .info-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Buttons */
+  .restart-btn {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 20px var(--glow1);
+  }
+
+  .restart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px var(--glow1);
+  }
+
+  .restart-btn:active { transform: translateY(0); }
+
+  /* Share strip */
+  .share-strip {
+    text-align: center;
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Particles */
+  .particle {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: float linear infinite;
+    opacity: 0.15;
+    z-index: 0;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.15; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  @media (max-width: 480px) {
+    .question-card { padding: 24px 20px; }
+    .domains-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .domain-card { padding: 16px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating particles -->
+<script>
+  const colors = ['#7c3aed','#06b6d4','#f59e0b','#ec4899'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 6 + 3;
+    p.style.cssText = `
+      width:${size}px; height:${size}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*20+15}s;
+      animation-delay:${Math.random()*20}s;
+    `;
+    document.body.appendChild(p);
+  }
+</script>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">🎓 BTech Domain Finder</div>
+    <h1>Tera Domain<br>Kya Hoga? 🔥</h1>
+    <p class="subtitle">4 sawaalon mein tera future clear kar dete hain</p>
+  </div>
+
+  <!-- Quiz section -->
+  <div id="quiz-section">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">Question 1 / 4</span>
+        <span id="progress-pct">25%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:25%"></div>
+      </div>
+    </div>
+    <div id="question-card" class="question-card"></div>
+  </div>
+
+  <!-- Result section -->
+  <div id="result-section" class="result-screen">
+    <div class="result-header">
+      <span class="result-emoji" id="res-emoji"></span>
+      <div class="result-title" id="res-title"></div>
+      <div class="result-sub" id="res-sub"></div>
+    </div>
+    <div class="domains-grid" id="domains-grid"></div>
+    <div class="info-cards" id="info-cards"></div>
+    <button class="restart-btn" onclick="restart()">🔄 Dobara Try Kar</button>
+    <p class="share-strip">📲 Apne doston ko bhi bhejo — unka domain pata karo!</p>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    id: 1,
+    emoji: "🧠",
+    question: "Tu kya zyada enjoy karta hai?",
+    sub: "Apne dil ki sun — koi sahi ya galat jawab nahi",
+    options: [
+      { icon: "⚡", label: "Logic & Problem Solving", desc: "Puzzles, algorithms, math — yahi meri duniya hai", value: "logic" },
+      { icon: "🎨", label: "Design & Creativity", desc: "Colours, UI, aesthetics — cheezein sundar banana mujhe pasand hai", value: "design" }
+    ]
+  },
+  {
+    id: 2,
+    emoji: "🎯",
+    question: "Career mein teri vibe kya hai?",
+    sub: "Soch ke bata — dono valid paths hain",
+    options: [
+      { icon: "🤖", label: "Deep Technical Expert", desc: "Ek domain ka boss banana chahta hoon — mastery chahiye", value: "deeptech" },
+      { icon: "📦", label: "Product / Management Side", desc: "Tech samajh ke teams lead karna — PM, DevOps, Tech Lead banana hai", value: "admin" }
+    ]
+  },
+  {
+    id: 3,
+    emoji: "💻",
+    question: "Kaam karne ka style?",
+    sub: "Honestly bata — dono alag alag fields khol dete hain",
+    options: [
+      { icon: "🖥️", label: "Pure Screen Wala Kaam", desc: "Laptop + code + internet — yahi mera setup hai", value: "software" },
+      { icon: "🔧", label: "Hardware Chedna Pasand", desc: "Circuits, boards, physical stuff — yeh mazaa aata hai mujhe", value: "hardware" }
+    ]
+  },
+  {
+    id: 4,
+    emoji: "⏰",
+    question: "Results kab chahiye?",
+    sub: "Dono paths valid hain — bas honest reh",
+    options: [
+      { icon: "💸", label: "Fast Earning Chahiye", desc: "2-3 saal mein job + freelancing — speed matters", value: "fast" },
+      { icon: "🚀", label: "Long-Term Power Skill", desc: "5-7 saal mein game-changer banna chahta hoon", value: "long" }
+    ]
+  }
+];
+
+const results = {
+  "logic-deeptech-software-fast":  {
+    emoji: "🌐", title: "Web Dev / App Dev", sub: "Tera path clear hai bhai — market mein tujhse koi nahi rok sakta",
+    domains: [
+      { emoji:"⚛️", name:"React / Next.js", earning:"₹6-15 LPA" },
+      { emoji:"📱", name:"Flutter / React Native", earning:"₹5-12 LPA" },
+      { emoji:"🔙", name:"Node.js / Django", earning:"₹7-18 LPA" },
+      { emoji:"🔥", name:"Full Stack Dev", earning:"₹8-25 LPA" }
+    ],
+    roadmap: "HTML/CSS → JS → React → Backend → Deploy",
+    timeline: "6-12 mahine: Job ready",
+    bonus: "Freelancing bhi kar sakta hai simultaneously 💰"
+  },
+  "logic-deeptech-software-long":  {
+    emoji: "🤖", title: "AI / ML / Data Science", sub: "Future tera hai bhai — AI ki duniya sirf shuru ho rahi hai",
+    domains: [
+      { emoji:"🧠", name:"Machine Learning", earning:"₹10-30 LPA" },
+      { emoji:"📊", name:"Data Science", earning:"₹8-25 LPA" },
+      { emoji:"💬", name:"NLP / GenAI", earning:"₹15-50 LPA" },
+      { emoji:"👁️", name:"Computer Vision", earning:"₹12-35 LPA" }
+    ],
+    roadmap: "Python → Stats → ML → DL → Projects",
+    timeline: "1-2 saal: Internship, 2-3 saal: Full role",
+    bonus: "Research papers + Kaggle competitions se kood 🏆"
+  },
+  "logic-deeptech-software-fast_alt": {
+    emoji: "🤖", title: "AI / Data Science", sub: "Tu deeptech + fast? Bhai ML engineering fastest growing field hai",
+    domains: [
+      { emoji:"🧠", name:"Machine Learning", earning:"₹10-30 LPA" },
+      { emoji:"📊", name:"Data Analytics", earning:"₹6-18 LPA" },
+      { emoji:"💬", name:"Prompt Engineering", earning:"₹8-20 LPA" },
+      { emoji:"☁️", name:"MLOps / Cloud AI", earning:"₹12-40 LPA" }
+    ],
+    roadmap: "Python → Pandas → Sklearn → Deploy",
+    timeline: "8-14 mahine: First role possible",
+    bonus: "AI tools ka use karke freelancing start kar 💸"
+  },
+  "logic-admin-software-fast": {
+    emoji: "☁️", title: "Cloud + DevOps", sub: "Tech + product/management mindset? Cloud engineering tera domain hai",
+    domains: [
+      { emoji:"☁️", name:"AWS / Azure / GCP", earning:"₹10-30 LPA" },
+      { emoji:"⚙️", name:"DevOps Engineering", earning:"₹8-25 LPA" },
+      { emoji:"🔒", name:"Cloud Security", earning:"₹12-35 LPA" },
+      { emoji:"📦", name:"Kubernetes / Docker", earning:"₹10-28 LPA" }
+    ],
+    roadmap: "Linux → Networking → AWS → Docker → CI/CD",
+    timeline: "1 saal: Certification + Job",
+    bonus: "AWS Solutions Architect cert = instant salary hike 📈"
+  },
+  "logic-admin-software-long": {
+    emoji: "🛡️", title: "Cybersecurity", sub: "Deep tech + broad vision = Cybersecurity ka baadshah banne wala hai tu",
+    domains: [
+      { emoji:"🔓", name:"Ethical Hacking", earning:"₹8-30 LPA" },
+      { emoji:"🛡️", name:"SOC Analyst", earning:"₹6-20 LPA" },
+      { emoji:"🕵️", name:"Threat Intelligence", earning:"₹10-35 LPA" },
+      { emoji:"📋", name:"GRC / Compliance", earning:"₹8-25 LPA" }
+    ],
+    roadmap: "Networking → Linux → CEH → OSCP",
+    timeline: "1-2 saal: Entry role, 3+ saal: Senior",
+    bonus: "Bug bounty programs se side income bhi hoti hai 🐛"
+  },
+  "design-deeptech-software-fast": {
+    emoji: "🎨", title: "Frontend / UI-UX", sub: "Bhai creativity + speed = perfect match tera!",
+    domains: [
+      { emoji:"⚡", name:"React / Vue Frontend", earning:"₹5-18 LPA" },
+      { emoji:"🎭", name:"UI/UX Design", earning:"₹5-20 LPA" },
+      { emoji:"✨", name:"Motion Design", earning:"₹6-15 LPA" },
+      { emoji:"📱", name:"App UI Design", earning:"₹6-18 LPA" }
+    ],
+    roadmap: "Figma → HTML/CSS → JS → React + Framer",
+    timeline: "4-8 mahine: Portfolio ready, Job possible",
+    bonus: "Dribbble + Behance portfolio banaa — clients aayenge 🎯"
+  },
+  "design-deeptech-software-long": {
+    emoji: "🎨", title: "UI-UX / Product Design", sub: "Long game khel raha hai — Product Designer banega tu big companies mein",
+    domains: [
+      { emoji:"🔬", name:"User Research", earning:"₹8-22 LPA" },
+      { emoji:"📐", name:"Product Design", earning:"₹10-30 LPA" },
+      { emoji:"🎯", name:"Design Systems", earning:"₹12-35 LPA" },
+      { emoji:"🔄", name:"Design Engineering", earning:"₹10-28 LPA" }
+    ],
+    roadmap: "Figma → Prototyping → Research → System Design",
+    timeline: "1-2 saal: Junior Designer, 3+ saal: Senior PD",
+    bonus: "MAANG companies mein UX Designer = ₹50L+ package 🔥"
+  },
+  "logic-deeptech-hardware-long": {
+    emoji: "🤖", title: "Robotics / Embedded Systems", sub: "Hardware + deeptech = Future of manufacturing aur defense!",
+    domains: [
+      { emoji:"🤖", name:"Robotics / ROS", earning:"₹6-20 LPA" },
+      { emoji:"⚡", name:"Embedded Systems", earning:"₹5-18 LPA" },
+      { emoji:"🔌", name:"IoT Engineering", earning:"₹6-22 LPA" },
+      { emoji:"🏭", name:"Automation / PLC", earning:"₹5-15 LPA" }
+    ],
+    roadmap: "C/C++ → Microcontrollers → RTOS → ROS → Projects",
+    timeline: "2-3 saal: Good role in core companies",
+    bonus: "DRDO, ISRO, defence sector mein bhi scope hai 🚀"
+  },
+  "design-admin-software-long": {
+    emoji: "📦", title: "Product Management / Tech Lead", sub: "Bhai tu design + management mix = perfect PM banega!",
+    domains: [
+      { emoji:"📦", name:"Product Management", earning:"₹12-45 LPA" },
+      { emoji:"💼", name:"Tech Lead / Scrum Master", earning:"₹15-40 LPA" },
+      { emoji:"📊", name:"Business Analyst", earning:"₹8-25 LPA" },
+      { emoji:"🚀", name:"Startup Founder Path", earning:"Unlimited 🔥" }
+    ],
+    roadmap: "BTech → Side projects → PM internship → APM → PM",
+    timeline: "2-3 saal: APM role, 4-5 saal: Senior PM",
+    bonus: "MAANG mein PM = ₹1Cr+ CTC possible bhai 🤑"
+  }
+};
+
+const defaultResult = {
+  emoji: "🚀", title: "Full Stack Developer", sub: "Tera combination solid hai — Full Stack teri best bet hai abhi",
+  domains: [
+    { emoji:"⚛️", name:"React / Next.js", earning:"₹6-15 LPA" },
+    { emoji:"🔙", name:"Node.js / Django", earning:"₹7-18 LPA" },
+    { emoji:"☁️", name:"Cloud Basics", earning:"₹8-25 LPA" },
+    { emoji:"🗄️", name:"Databases", earning:"₹7-20 LPA" }
+  ],
+  roadmap: "HTML → JS → React → Backend → Deploy",
+  timeline: "8-12 mahine: Job ready",
+  bonus: "Full Stack Developer = market mein hamesha demand 💼"
+};
+
+let answers = {};
+let currentQ = 0;
+
+function getResult() {
+  const { q1, q2, q3, q4 } = answers;
+  const key = `${q1}-${q2}-${q3}-${q4}`;
+  
+  // Try exact match first
+  if (results[key]) return results[key];
+  
+  // Smart fallback logic
+  if (q1 === 'logic' && q3 === 'hardware') return results["logic-deeptech-hardware-long"];
+  if (q1 === 'design' && q4 === 'fast') return results["design-deeptech-software-fast"];
+  if (q1 === 'design' && q4 === 'long' && q2 === 'admin') return results["design-admin-software-long"];
+  if (q1 === 'design') return results["design-deeptech-software-long"];
+  if (q2 === 'admin' && q4 === 'long') return results["logic-admin-software-long"];
+  if (q2 === 'admin' && q4 === 'fast') return results["logic-admin-software-fast"];
+  if (q4 === 'fast') return results["logic-deeptech-software-fast"];
+  if (q4 === 'long') return results["logic-deeptech-software-long"];
+  
+  return defaultResult;
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const pct = ((currentQ + 1) / questions.length) * 100;
+  
+  document.getElementById('progress-text').textContent = `Question ${currentQ + 1} / ${questions.length}`;
+  document.getElementById('progress-pct').textContent = `${Math.round(pct)}%`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = '';
+  
+  card.innerHTML = `
+    <div class="q-number">Q${q.id}</div>
+    <span class="q-emoji">${q.emoji}</span>
+    <h2>${q.question}</h2>
+    <p class="q-sub">${q.sub}</p>
+    <div class="options">
+      ${q.options.map(opt => `
+        <button class="option-btn" onclick="selectAnswer('q${q.id}', '${opt.value}')">
+          <div class="option-icon">${opt.icon}</div>
+          <div class="option-text">
+            <span class="option-label">${opt.label}</span>
+            <span class="option-desc">${opt.desc}</span>
+          </div>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectAnswer(qKey, value) {
+  answers[qKey] = value;
+  
+  // Animate selection
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => { b.style.pointerEvents = 'none'; });
+  
+  setTimeout(() => {
+    currentQ++;
+    if (currentQ < questions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 300);
+}
+
+function showResult() {
+  document.getElementById('quiz-section').style.display = 'none';
+  const resultSection = document.getElementById('result-section');
+  resultSection.classList.add('active');
+  
+  const res = getResult();
+  
+  document.getElementById('res-emoji').textContent = res.emoji;
+  document.getElementById('res-title').textContent = res.title;
+  document.getElementById('res-sub').textContent = res.sub;
+  
+  // Domains grid
+  document.getElementById('domains-grid').innerHTML = res.domains.map(d => `
+    <div class="domain-card">
+      <span class="domain-emoji">${d.emoji}</span>
+      <div class="domain-name">${d.name}</div>
+      <div class="domain-earning">${d.earning}</div>
+    </div>
+  `).join('');
+  
+  // Info cards
+  document.getElementById('info-cards').innerHTML = `
+    <div class="info-card" style="animation-delay:0.1s">
+      <div class="info-icon">🗺️</div>
+      <div>
+        <div class="info-label">Roadmap</div>
+        <div class="info-text">${res.roadmap}</div>
+      </div>
+    </div>
+    <div class="info-card" style="animation-delay:0.2s">
+      <div class="info-icon">⏱️</div>
+      <div>
+        <div class="info-label">Timeline</div>
+        <div class="info-text">${res.timeline}</div>
+      </div>
+    </div>
+    <div class="info-card" style="animation-delay:0.3s">
+      <div class="info-icon">💡</div>
+      <div>
+        <div class="info-label">Pro Tip</div>
+        <div class="info-text">${res.bonus}</div>
+      </div>
+    </div>
+  `;
+}
+
+function restart() {
+  answers = {};
+  currentQ = 0;
+  document.getElementById('result-section').classList.remove('active');
+  document.getElementById('quiz-section').style.display = 'block';
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+renderQuestion();
+</script>
+</body>
+</html>
